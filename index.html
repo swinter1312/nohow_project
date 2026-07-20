@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#12261e" />
+  <title>현장선배 | 현장 Q&A</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      --ink: #17251f;
+      --muted: #718078;
+      --line: #dfe6e1;
+      --canvas: #f4f6f2;
+      --card: #fff;
+      --forest: #143c2b;
+      --green: #1b6a45;
+      --lime: #d9f279;
+      --orange: #e87739;
+      --warm: #fbf6eb;
+      --danger: #b94725;
+      --shadow: 0 18px 40px rgba(21, 49, 35, .08);
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--canvas); font-family: 'Noto Sans KR', sans-serif; letter-spacing: -.035em; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+
+    .shell { min-height: 100vh; display: grid; grid-template-columns: 248px minmax(0, 1fr); }
+    aside { position: sticky; top: 0; height: 100vh; padding: 28px 18px; background: var(--forest); color: #fff; display: flex; flex-direction: column; }
+    .brand { display: flex; align-items: center; gap: 10px; padding: 2px 9px 30px; font-weight: 800; font-size: 20px; letter-spacing: -.07em; }
+    .brand-mark { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; background: var(--lime); color: var(--forest); font-size: 16px; }
+    .workspace { font: 11px 'DM Mono', monospace; letter-spacing: .06em; color: #9db6a9; text-transform: uppercase; padding: 0 10px 11px; }
+    nav { display: grid; gap: 4px; }
+    .nav-item { border: 0; background: transparent; color: #bdd0c5; padding: 12px 11px; border-radius: 10px; display: flex; gap: 12px; align-items: center; text-align: left; font-weight: 600; font-size: 14px; text-decoration: none; }
+    .nav-item span:first-child { font-size: 17px; width: 20px; text-align: center; }
+    .nav-item.active { color: #fff; background: rgba(255,255,255,.13); }
+    .nav-item.active::after { content: ''; width: 6px; height: 6px; border-radius: 50%; margin-left: auto; background: var(--lime); }
+    .side-bottom { margin-top: auto; }
+    .safety-card { background: rgba(217,242,121,.12); border: 1px solid rgba(217,242,121,.18); padding: 15px; border-radius: 13px; color: #e4f1c4; font-size: 12px; line-height: 1.7; }
+    .safety-card b { display: block; color: var(--lime); margin-bottom: 3px; }
+    .profile { margin-top: 17px; display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 10px; }
+    .avatar { width: 32px; height: 32px; border-radius: 50%; color: #254331; background: #dfebc6; display: grid; place-items: center; font-weight: 800; font-size: 13px; }
+    .profile div { display: grid; gap: 1px; font-size: 12px; }
+    .profile small { color: #9db6a9; }
+
+    main { padding: 30px 38px 60px; max-width: 1520px; width: 100%; margin: auto; overflow: hidden; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 37px; }
+    .crumb { color: var(--muted); font-size: 13px; }
+    .crumb b { color: var(--ink); font-weight: 700; }
+    .top-actions { display: flex; align-items: center; gap: 13px; }
+    .notice { border: 0; background: transparent; font-size: 18px; color: var(--ink); position: relative; }
+    .notice::after { content: ''; position: absolute; width: 6px; height: 6px; border-radius: 50%; background: var(--orange); top: 1px; right: 2px; border: 2px solid var(--canvas); }
+    .level { border: 1px solid var(--line); background: var(--card); padding: 9px 12px; border-radius: 9px; font-size: 12px; font-weight: 600; color: #415147; }
+    .level b { color: var(--green); }
+    .level-wrap { position: relative; }
+    .level-menu { display: none; position: absolute; right: 0; top: calc(100% + 7px); width: 156px; z-index: 4; padding: 6px; border: 1px solid var(--line); border-radius: 10px; background: #fff; box-shadow: var(--shadow); }
+    .level-menu.open { display: grid; }
+    .level-option { border: 0; border-radius: 7px; padding: 8px 9px; background: #fff; text-align: left; font-size: 12px; color: #435247; }
+    .level-option:hover, .level-option.selected { background: #f1f7f1; color: var(--green); font-weight: 700; }
+
+    .intro { display: flex; align-items: end; justify-content: space-between; gap: 25px; margin-bottom: 24px; }
+    .eyebrow { color: var(--green); font: 500 11px 'DM Mono', monospace; letter-spacing: .09em; text-transform: uppercase; }
+    h1 { font-size: clamp(27px, 3.3vw, 44px); margin: 8px 0 0; line-height: 1.22; letter-spacing: -.07em; }
+    h1 em { font-style: normal; color: var(--green); }
+    .date { color: var(--muted); font-size: 12px; margin-bottom: 7px; white-space: nowrap; }
+
+    .prompt-panel { background: var(--card); border: 1px solid #e7ece8; box-shadow: var(--shadow); border-radius: 18px; padding: 25px; margin-bottom: 20px; }
+    .prompt-label { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 700; }
+    .prompt-label small { color: var(--muted); font-size: 12px; font-weight: 400; }
+    .question-box { position: relative; margin: 13px 0 14px; }
+    .question-box input { width: 100%; border: 1.5px solid #ccd8d0; border-radius: 12px; min-height: 64px; padding: 14px 55px 14px 17px; font-size: 15px; color: var(--ink); outline: 0; transition: .2s; }
+    .question-box input:focus { border-color: var(--green); box-shadow: 0 0 0 4px rgba(27,106,69,.09); }
+    .ask { border: 0; position: absolute; right: 8px; top: 8px; width: 48px; height: 48px; border-radius: 9px; background: var(--forest); color: #fff; font-size: 18px; }
+    .ask:hover { background: var(--green); }
+    .suggestions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .suggestion { background: #f5f8f5; color: #536258; border: 1px solid #e1e8e3; border-radius: 50px; padding: 7px 10px; font-size: 12px; }
+    .suggestion:hover { border-color: #9ec0ad; background: #eff7ef; }
+
+    .content-grid { display: grid; grid-template-columns: minmax(0, 1fr) 294px; gap: 20px; }
+    .answer { background: var(--card); border: 1px solid #e7ece8; box-shadow: var(--shadow); border-radius: 18px; padding: 26px; }
+    .answer-head { display: flex; align-items: start; justify-content: space-between; gap: 18px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+    .answer-head h2 { margin: 4px 0 0; font-size: 18px; letter-spacing: -.05em; }
+    .source-pill { flex: 0 0 auto; display: flex; align-items: center; gap: 7px; color: #335746; background: #eff7ef; border: 1px solid #d5e8d6; padding: 8px 10px; border-radius: 99px; font-size: 11px; font-weight: 600; }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #48a765; }
+    .safety-alert { margin: 20px 0; border-radius: 11px; padding: 12px 14px; background: #fff4ed; border: 1px solid #f1d6c7; display: flex; gap: 10px; align-items: flex-start; color: #874120; font-size: 12px; line-height: 1.55; }
+    .safety-alert b { color: var(--danger); white-space: nowrap; }
+    .answer-sections { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .answer-section { border: 1px solid var(--line); border-radius: 12px; padding: 17px; min-height: 157px; }
+    .answer-section:nth-child(3), .answer-section:nth-child(4) { background: #fbfcfa; }
+    .section-top { display: flex; gap: 9px; align-items: center; margin-bottom: 10px; }
+    .number { width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; color: var(--green); background: #e8f2e9; font: 500 11px 'DM Mono', monospace; }
+    .section-top h3 { margin: 0; font-size: 14px; }
+    .answer-section p, .answer-section li { font-size: 13px; line-height: 1.75; color: #4b5b51; margin: 0; }
+    .answer-section ol, .answer-section ul { margin: 0; padding-left: 19px; }
+    .answer-section li + li { margin-top: 4px; }
+    .answer-section .highlight { color: var(--ink); font-weight: 700; }
+    .feedback { display: flex; align-items: center; gap: 11px; padding-top: 18px; margin-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+    .feedback button { border: 1px solid var(--line); background: #fff; border-radius: 7px; padding: 6px 9px; color: #536258; font-size: 12px; }
+    .feedback button:hover, .feedback button.selected { color: var(--green); border-color: #a5c9ad; background: #f3f9f3; }
+
+    .right-rail { display: grid; gap: 17px; align-content: start; }
+    .rail-card { background: var(--card); border: 1px solid #e7ece8; border-radius: 15px; padding: 19px; }
+    .rail-card h3 { margin: 0 0 12px; font-size: 14px; letter-spacing: -.045em; }
+    .expert { display: flex; gap: 11px; align-items: center; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+    .expert .avatar { width: 42px; height: 42px; background: #dbeadb; color: #28613f; }
+    .expert-name { font-size: 13px; font-weight: 700; }
+    .expert-role { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .trust-list { padding: 12px 0 0; margin: 0; list-style: none; display: grid; gap: 7px; }
+    .trust-list li { color: #536258; font-size: 11px; display: flex; justify-content: space-between; }
+    .trust-list li span:last-child { color: var(--ink); font-weight: 600; }
+    .detail-link { display: block; margin-top: 14px; color: var(--green); background: none; border: 0; padding: 0; font-size: 12px; font-weight: 700; }
+    .stat-card { background: var(--forest); color: #fff; border-radius: 15px; padding: 19px; }
+    .stat-card h3 { font-size: 13px; margin: 0; color: #d5e7d8; font-weight: 500; }
+    .stat { display: flex; align-items: baseline; gap: 7px; margin: 9px 0 5px; }
+    .stat strong { color: var(--lime); font: 500 31px 'DM Mono', monospace; letter-spacing: -.11em; }
+    .stat span { font-size: 11px; color: #b8cbbd; }
+    .stat-card p { margin: 0; color: #a8beb0; font-size: 11px; line-height: 1.6; }
+    .recent { padding: 0; overflow: hidden; }
+    .recent h3 { padding: 18px 19px 11px; margin: 0; }
+    .recent-item { display: block; width: 100%; text-align: left; background: #fff; border: 0; border-top: 1px solid #edf0ed; padding: 12px 19px; color: var(--ink); }
+    .recent-item:hover { background: #fafcf9; }
+    .recent-item b { display: block; font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .recent-item small { display: block; color: var(--muted); margin-top: 4px; font-size: 10px; }
+
+    .toast { position: fixed; left: 50%; bottom: 25px; transform: translate(-50%, 20px); padding: 12px 16px; border-radius: 10px; background: #172e23; color: #fff; font-size: 13px; box-shadow: 0 10px 30px rgba(0,0,0,.2); opacity: 0; pointer-events: none; transition: .25s; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .modal-backdrop { display: none; position: fixed; inset: 0; z-index: 10; align-items: center; justify-content: center; padding: 20px; background: rgba(16, 35, 25, .48); }
+    .modal-backdrop.open { display: flex; }
+    .modal { width: min(510px, 100%); padding: 25px; border-radius: 16px; background: #fff; box-shadow: 0 22px 70px rgba(0,0,0,.25); }
+    .modal-head { display: flex; justify-content: space-between; gap: 16px; align-items: start; }
+    .modal h2 { margin: 4px 0 0; font-size: 20px; }
+    .modal-close { width: 30px; height: 30px; border: 0; border-radius: 50%; background: #f0f4f0; color: var(--ink); font-size: 17px; }
+    .modal dl { margin: 20px 0 0; display: grid; grid-template-columns: 88px 1fr; gap: 11px 15px; font-size: 13px; }
+    .modal dt { color: var(--muted); }.modal dd { margin: 0; color: #35463b; }
+    .loading { opacity: .65; pointer-events: none; }
+
+    @media (max-width: 980px) { .shell { grid-template-columns: 76px minmax(0,1fr); } aside { padding: 25px 12px; } .brand { padding: 2px 11px 31px; } .brand span, .workspace, .nav-item span:last-child, .safety-card, .profile div { display: none; } .nav-item { justify-content: center; padding: 12px 0; } .nav-item.active::after { position: absolute; right: 10px; } .profile { justify-content: center; padding: 8px 0; } .content-grid { grid-template-columns: minmax(0,1fr); } .right-rail { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 680px) { .shell { display: block; } aside { position: fixed; z-index: 3; bottom: 0; top: auto; width: 100%; height: 62px; padding: 7px 10px; flex-direction: row; } .brand, .workspace, .side-bottom { display: none; } nav { grid-template-columns: repeat(2,1fr); width: 100%; } .nav-item { padding: 8px; position: relative; } .nav-item.active::after { right: 16px; top: 10px; } main { padding: 22px 16px 85px; } .topbar { margin-bottom: 29px; } .intro { align-items: start; margin-bottom: 19px; } .date { display: none; } .prompt-panel, .answer { padding: 18px; border-radius: 15px; } .answer-head { display: block; } .source-pill { margin-top: 13px; width: max-content; } .answer-sections { grid-template-columns: 1fr; } .right-rail { grid-template-columns: 1fr; } .question-box input { font-size: 13px; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <div class="brand"><div class="brand-mark">⌁</div><span>현장선배</span></div>
+      <div class="workspace">FIELD KNOW-HOW</div>
+      <nav aria-label="주요 메뉴">
+        <button class="nav-item active" data-view="현장 질문"><span>⌂</span><span>현장 질문</span></button>
+        <a class="nav-item" href="register.html"><span>＋</span><span>노하우 등록</span></a>
+      </nav>
+      <div class="side-bottom">
+        <div class="safety-card"><b>안전이 먼저입니다</b>감전·화재·끼임 위험이 있으면 즉시 작업을 멈추고 현장 안전 기준을 확인하세요.</div>
+      </div>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div class="crumb">워크스페이스 <span> / </span> <b>현장 질문</b></div>
+        <div class="top-actions"><button class="notice" id="notice" aria-label="알림">♧</button><div class="level-wrap"><button class="level" id="level-toggle" aria-expanded="false">현재 설명 깊이 <b id="level-value">기본</b> ▾</button><div class="level-menu" id="level-menu"><button class="level-option" data-level="입문">입문 · 단계별 안내</button><button class="level-option selected" data-level="기본">기본 · 핵심 점검</button><button class="level-option" data-level="독립 수행">독립 수행 · 간결하게</button></div></div></div>
+      </header>
+
+      <section class="intro">
+        <div><div class="eyebrow">Field Q&A / verified know-how</div><h1>막히는 순간, <em>선배의 기준</em>으로<br>함께 확인해요.</h1></div>
+        <div class="date">2026. 07. 20 · 일요일</div>
+      </section>
+
+      <section class="prompt-panel" aria-label="현장 질문 입력">
+        <div class="prompt-label"><span>지금 현장에서 어떤 문제가 생겼나요?</span><small>승인된 노하우만 근거로 답변합니다.</small></div>
+        <div class="question-box"><input id="question" value="컨베이어 기동 직후 인버터에서 OC 트립이 반복됩니다." aria-label="현장 질문" /><button class="ask" id="ask" aria-label="질문하기">↑</button></div>
+        <div class="suggestions"><button class="suggestion">설비명과 증상을 입력해 보세요</button><button class="suggestion">오류 코드가 있나요?</button><button class="suggestion">사진 · 화면을 첨부할 수 있어요</button></div>
+      </section>
+
+      <section class="content-grid">
+        <article class="answer" id="answer">
+          <div class="answer-head"><div><div class="eyebrow">답변 · 승인 노하우 기준</div><h2 id="answer-title">컨베이어 기동 직후 OC 트립 반복 발생</h2></div><div class="source-pill"><span class="live-dot"></span> 검증된 노하우 1건 참조</div></div>
+          <div class="safety-alert"><b>⚠ 안전 주의</b><span>전원 차단과 잔류 에너지 확인 없이 구동부를 점검하지 마세요. 이상 소음 또는 기계적 걸림이 있으면 즉시 현장 관리자에게 알리세요.</span></div>
+          <div class="answer-sections">
+            <section class="answer-section"><div class="section-top"><span class="number">01</span><h3>상황</h3></div><p>컨베이어 기동 직후 인버터에 <span class="highlight">OC 트립</span>이 발생하고 모터가 정상 속도까지 올라가지 못하는 상황입니다.</p></section>
+            <section class="answer-section"><div class="section-top"><span class="number">02</span><h3>가능 원인</h3></div><ul><li>롤러·체인 구동부의 이물 또는 기계적 걸림</li><li>인버터 가속 시간이 너무 짧게 설정된 경우</li></ul></section>
+            <section class="answer-section"><div class="section-top"><span class="number">03</span><h3>확인 순서</h3></div><ol><li>설비를 멈추고 전원을 차단한 뒤 잔류 에너지를 확인합니다.</li><li>롤러와 체인에 걸림·이물이 있는지 점검합니다.</li><li>기계 이상이 없으면 트립 이력과 가속 시간을 확인합니다.</li></ol></section>
+            <section class="answer-section"><div class="section-top"><span class="number">04</span><h3>주의사항</h3></div><ul><li>보호 설정값을 임의로 높이지 마세요.</li><li>트립이 반복되면 모터 발열과 케이블 상태를 확인하고 담당자에게 공유하세요.</li></ul></section>
+          </div>
+          <div class="feedback"><span>이 답변이 현장에 도움이 되었나요?</span><button class="feedback-btn">👍 해결됐어요</button><button class="feedback-btn">◐ 일부 해결</button><button class="feedback-btn">⚑ 확인 필요</button></div>
+        </article>
+
+        <aside class="right-rail" aria-label="참고 정보">
+          <section class="rail-card"><h3>이 답변의 근거</h3><div class="expert"><div class="avatar">김</div><div><div class="expert-name">김OO 선배</div><div class="expert-role">설비서비스 · 경력 18년</div></div></div><ul class="trust-list"><li><span>노하우 ID</span><span>KH-2026-000123</span></li><li><span>검수 상태</span><span>승인 완료</span></li><li><span>최종 수정</span><span>2026.07.15</span></li></ul><button class="detail-link" id="detail">원문 노하우 확인하기 →</button></section>
+          <section class="stat-card"><h3>이번 주, 현장선배가</h3><div class="stat"><strong>218</strong><span>건의 질문을 함께 확인했어요</span></div><p>답변은 승인된 노하우와 현장 안전 기준을 바탕으로 제공됩니다.</p></section>
+          <section class="rail-card recent"><h3>최근 많이 찾은 질문</h3><button class="recent-item"><b>서보 알람 A.720 확인 방법</b><small>전기 · 모터 · 12분 전</small></button><button class="recent-item"><b>에어 실린더 복귀 지연</b><small>공압 · 실린더 · 28분 전</small></button><button class="recent-item"><b>센서 감지값이 간헐적으로 사라져요</b><small>제어 · 포토센서 · 1시간 전</small></button></section>
+        </aside>
+      </section>
+    </main>
+  </div>
+  <div class="toast" role="status" id="toast">질문을 바탕으로 승인된 노하우를 찾고 있어요.</div>
+  <div class="modal-backdrop" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal"><div class="modal-head"><div><div class="eyebrow">승인 노하우 원문</div><h2 id="modal-title">KH-2026-000123</h2></div><button class="modal-close" id="modal-close" aria-label="닫기">×</button></div><dl><dt>제목</dt><dd>컨베이어 기동 직후 OC 트립 반복 발생</dd><dt>분류</dt><dd>전기 · 인버터 · 과전류</dd><dt>작성자</dt><dd>김OO 선배 · 설비서비스 18년</dd><dt>검수</dt><dd>승인 완료 · 2026.07.15 최종 수정</dd><dt>사용 원칙</dt><dd>승인된 내용만 현장 답변의 근거로 사용합니다.</dd></dl></div></div>
+  <script src="supabase-config.js"></script>
+  <script>
+    const question = document.getElementById('question');
+    const answer = document.getElementById('answer');
+    const askButton = document.getElementById('ask');
+    const toast = document.getElementById('toast');
+    const levelToggle = document.getElementById('level-toggle');
+    const levelMenu = document.getElementById('level-menu');
+    const { url: supabaseUrl, anonKey } = window.FIELD_KNOWHOW_SUPABASE;
+    const askFunctionUrl = `${supabaseUrl}/functions/v1/ask-knowhow`;
+    let skillLevel = '기본';
+    const esc = value => String(value || '').replace(/[&<>'"]/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', "'":'&#39;', '"':'&quot;' })[char]);
+    const list = items => `<ul>${(items || []).map(item => `<li>${esc(item)}</li>`).join('')}</ul>`;
+    function previewAnswer(value) {
+      const related = /컨베이어|oc\s*트립|인버터|과전류|모터|가속/i.test(value);
+      if (!related) return { mode: 'preview', source: null, title: '승인된 관련 노하우를 찾지 못했어요.', safety_message: '위험 신호가 있으면 작업을 중지하고 현장 안전 기준과 담당자 지시를 먼저 확인하세요.', situation: '현재 등록·승인된 노하우만으로는 안전한 조치 순서를 제시하기 어렵습니다.', causes: ['근거가 부족해 원인을 추정하지 않습니다.'], steps: [], precautions: ['보호 설정값을 임의로 변경하거나 전원이 인가된 상태에서 점검하지 마세요.'], follow_up_questions: ['설비명 또는 설비 코드가 무엇인가요?', '표시된 오류 코드와 발생 시점이 있나요?'] };
+      return { mode: 'preview', source: { knowhow_id: 'KH-2026-000123' }, title: '컨베이어 기동 직후 OC 트립 반복 발생', safety_message: '전원 차단과 잔류 에너지 확인 없이 구동부를 점검하지 마세요. 이상 소음 또는 기계적 걸림이 있으면 즉시 현장 관리자에게 알리세요.', situation: '컨베이어 기동 직후 인버터에서 OC 트립이 발생하고 모터가 정상 속도까지 올라가지 못합니다.', causes: ['롤러·체인 구동부의 이물 또는 기계적 걸림', '인버터 가속 시간이 너무 짧게 설정된 경우'], steps: ['설비를 멈추고 전원을 차단한 뒤 잔류 에너지를 확인합니다.', '롤러와 체인에 걸림·이물이 있는지 점검합니다.', '기계 이상이 없으면 트립 이력과 가속 시간을 확인합니다.'], precautions: ['보호 설정값을 임의로 높이지 마세요.', '트립이 반복되면 모터 발열과 케이블 상태를 담당자에게 공유하세요.'], follow_up_questions: [] };
+    }
+    function showToast(message) { toast.textContent = message; toast.classList.add('show'); clearTimeout(window.toastTimer); window.toastTimer = setTimeout(() => toast.classList.remove('show'), 2600); }
+    function renderAnswer(data) {
+      const source = data.source ? `<div class="source-pill"><span class="live-dot"></span> 검증된 노하우 1건 참조</div>` : `<div class="source-pill">추가 정보 필요</div>`;
+      answer.innerHTML = `<div class="answer-head"><div><div class="eyebrow">${data.mode === 'openai' ? '답변 · OpenAI 구조화 응답' : '답변 · 승인 노하우 기준'}</div><h2>${esc(data.title)}</h2></div>${source}</div>
+        ${data.safety_message ? `<div class="safety-alert"><b>⚠ 안전 주의</b><span>${esc(data.safety_message)}</span></div>` : ''}
+        <div class="answer-sections"><section class="answer-section"><div class="section-top"><span class="number">01</span><h3>상황</h3></div><p>${esc(data.situation)}</p></section><section class="answer-section"><div class="section-top"><span class="number">02</span><h3>가능 원인</h3></div>${list(data.causes)}</section><section class="answer-section"><div class="section-top"><span class="number">03</span><h3>확인 순서</h3></div>${data.steps?.length ? `<ol>${data.steps.map(item => `<li>${esc(item)}</li>`).join('')}</ol>` : '<p>답변 근거가 부족해 조치 순서를 제시하지 않습니다.</p>'}</section><section class="answer-section"><div class="section-top"><span class="number">04</span><h3>주의사항</h3></div>${list(data.precautions)}</section></div>
+        ${data.follow_up_questions?.length ? `<div class="safety-alert"><b>추가 확인</b><span>${data.follow_up_questions.map(esc).join(' · ')}</span></div>` : ''}
+        <div class="feedback"><span>이 답변이 현장에 도움이 되었나요?</span><button class="feedback-btn">👍 해결됐어요</button><button class="feedback-btn">◐ 일부 해결</button><button class="feedback-btn">⚑ 확인 필요</button></div>`;
+      bindFeedback();
+    }
+    async function askQuestion() {
+      const value = question.value.trim();
+      if (!value) return showToast('설비명 또는 증상을 입력해 주세요.');
+      askButton.textContent = '…'; askButton.disabled = true; answer.classList.add('loading');
+      try {
+        const response = await fetch(askFunctionUrl, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: anonKey, Authorization: `Bearer ${anonKey}` }, body: JSON.stringify({ question: value, skillLevel }) });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || '답변을 불러오지 못했습니다.');
+        renderAnswer(result); showToast(result.mode === 'openai' ? '승인 노하우를 기준으로 답변을 생성했어요.' : '승인된 예시 노하우로 답변했어요.');
+      } catch (error) {
+        const isNetworkError = error instanceof TypeError || /Unexpected token|Failed to fetch/i.test(error.message || '');
+        showToast(isNetworkError ? '현장 질문 함수를 찾지 못했어요. Supabase에 ask-knowhow를 배포해 주세요.' : error.message);
+      }
+      finally { askButton.textContent = '↑'; askButton.disabled = false; answer.classList.remove('loading'); answer.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    }
+    function bindFeedback() { document.querySelectorAll('.feedback-btn').forEach(button => button.addEventListener('click', () => { document.querySelectorAll('.feedback-btn').forEach(item => item.classList.remove('selected')); button.classList.add('selected'); localStorage.setItem('fieldKnowhowFeedback', button.textContent); showToast('피드백을 반영했어요. 감사합니다.'); })); }
+    askButton.addEventListener('click', askQuestion);
+    question.addEventListener('keydown', event => { if (event.key === 'Enter') askQuestion(); });
+    document.querySelectorAll('.suggestion').forEach(button => button.addEventListener('click', () => { question.value = button.textContent.includes('오류 코드') ? '설비 오류 코드와 발생 시점을 확인하고 싶어요.' : button.textContent.includes('사진') ? '설비 사진을 첨부해 현재 증상을 확인하고 싶어요.' : '설비명과 현재 증상을 입력해 주세요.'; question.focus(); }));
+    bindFeedback();
+    document.getElementById('detail').addEventListener('click', () => document.getElementById('modal').classList.add('open'));
+    document.getElementById('modal-close').addEventListener('click', () => document.getElementById('modal').classList.remove('open'));
+    document.getElementById('modal').addEventListener('click', event => { if (event.target.id === 'modal') event.currentTarget.classList.remove('open'); });
+    document.getElementById('notice').addEventListener('click', () => showToast('새 알림이 없어요. 안전 관련 공지는 항상 먼저 확인해 주세요.'));
+    levelToggle.addEventListener('click', () => { const isOpen = levelMenu.classList.toggle('open'); levelToggle.setAttribute('aria-expanded', isOpen); });
+    document.querySelectorAll('.level-option').forEach(option => option.addEventListener('click', () => { skillLevel = option.dataset.level; document.getElementById('level-value').textContent = skillLevel; document.querySelectorAll('.level-option').forEach(item => item.classList.remove('selected')); option.classList.add('selected'); levelMenu.classList.remove('open'); levelToggle.setAttribute('aria-expanded', 'false'); showToast(`${skillLevel} 설명 깊이로 설정했어요.`); }));
+    document.querySelectorAll('.nav-item[data-view]').forEach(button => button.addEventListener('click', () => { document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active')); button.classList.add('active'); showToast(`${button.dataset.view} 화면입니다.`); }));
+    document.querySelectorAll('.recent-item').forEach(item => item.addEventListener('click', () => { question.value = item.querySelector('b').textContent; askQuestion(); }));
+  </script>
+</body>
+</html>
